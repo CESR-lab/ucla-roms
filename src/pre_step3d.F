@@ -407,38 +407,6 @@
 ! Non-hydro projection of momentum
 !======================================================================
 
-!     if (iic.lt.-10) then ! should never happen, so always project twice
-      ! On a restart with the NH state read in (nh_rst_ok), the AB2
-      ! history is valid from the first step, as in a continuous run.
-      if (iic.ge.(ntstart+2) .or. nh_rst_ok) then ! Use AB2 extrapolation for the NH prsgrd
-!       if  (mynode==0) print *, 'AB2 extrapolate'
-        do k=1,nz
-          do j=1,ny
-            do i=1,nx
-              u(i,j,k,nnew) = u(i,j,k,nnew)
-     &            + (1.5*nhdu(i,j,k,iprec2)-0.5*nhdu(i,j,k,iprec1))*dtau
-     &            /(0.5*(Hz_fwd(i,j,k) + Hz_fwd(i-1,j,k))) * pn_u(i,j)
-            enddo
-          enddo
-
-          do j=1,ny
-            do i=1,nx
-              v(i,j,k,nnew) = v(i,j,k,nnew)
-     &            + (1.5*nhdv(i,j,k,iprec2)-0.5*nhdv(i,j,k,iprec1))*dtau
-     &            /(0.5*(Hz_fwd(i,j,k) + Hz_fwd(i,j-1,k))) * pm_v(i,j)
-            enddo
-          enddo
-
-          do j=1,ny
-            do i=1,nx
-              w(i,j,k,nnew) = w(i,j,k,nnew)
-     &            + (1.5*nhdw(i,j,k,iprec2)-0.5*nhdw(i,j,k,iprec1))*dtau
-     &            * (pm(i,j)*pn(i,j))
-            enddo
-          enddo
-        enddo
-
-      else  !! instead of using AB2 to extrapolate the nh pressure gradient from corrector steps, we project here
       if (west_bnd) then
         do k=1,nz
           do j=1,ny
@@ -468,16 +436,49 @@
         enddo
       endif
 
+!      if (iic.lt.-10) then ! should never happen, so always project twice
+      ! On a restart with the NH state read in (nh_rst_ok), the AB2
+      ! history is valid from the first step, as in a continuous run.
+      if (iic.ge.(ntstart+2) .or. nh_rst_ok) then ! Use AB2 extrapolation for the NH prsgrd
+!       if  (mynode==0) print *, 'AB2 extrapolate'
+        do k=1,nz
+          do j=1,ny
+            do i=1,nx+1
+              u(i,j,k,nnew) = u(i,j,k,nnew)
+     &            + (1.5*nhdu(i,j,k,iprec2)-0.5*nhdu(i,j,k,iprec1))*dtau
+     &            /(0.5*(Hz_fwd(i,j,k) + Hz_fwd(i-1,j,k))) * pn_u(i,j)
+            enddo
+          enddo
+
+          do j=1,ny+1
+            do i=1,nx
+              v(i,j,k,nnew) = v(i,j,k,nnew)
+     &            + (1.5*nhdv(i,j,k,iprec2)-0.5*nhdv(i,j,k,iprec1))*dtau
+     &            /(0.5*(Hz_fwd(i,j,k) + Hz_fwd(i,j-1,k))) * pm_v(i,j)
+            enddo
+          enddo
+
+          do j=1,ny
+            do i=1,nx
+              w(i,j,k,nnew) = w(i,j,k,nnew)
+     &            + (1.5*nhdw(i,j,k,iprec2)-0.5*nhdw(i,j,k,iprec1))*dtau
+     &            * (pm(i,j)*pn(i,j))
+            enddo
+          enddo
+        enddo
+
+      else  !! instead of using AB2 to extrapolate the nh pressure gradient from corrector steps, we project here
+
 !    At the end of the tridiag solves, the velocities are in m/s
 !    Multiply u,v,w to get back fluxes for use inside mg_solve
         do k=1,nz
           do j=1,ny
-            do i=1,nx
+            do i=1,nx+1
               u(i,j,k,nnew) = u(i,j,k,nnew)
      &            *(0.5*(Hz_fwd(i,j,k) + Hz_fwd(i-1,j,k)))/pn_u(i,j)
             enddo
           enddo
-          do j=1,ny
+          do j=1,ny+1
             do i=1,nx
               v(i,j,k,nnew) = v(i,j,k,nnew)
      &            *(0.5*(Hz_fwd(i,j,k) + Hz_fwd(i,j-1,k)))/pm_v(i,j)
@@ -548,18 +549,19 @@
         enddo
       enddo
 
+
         ! add the non-hydro correction (du, dv, dw are in flux form)
         ! add the non-hydrostatic pressure gradient to rufrc, rvfrc
         ! Can't do to nx+1 because we dont have Hz_fwd(nx+1)
         do k=1,nz
           do j=1,ny
-            do i=1,nx
+            do i=1,nx+1
               u(i,j,k,nnew) = (u(i,j,k,nnew) + mggrid(1)%du(k,j,i))
      &           /(0.5*(Hz_fwd(i,j,k) + Hz_fwd(i-1,j,k)))* pn_u(i,j)
             enddo
           enddo
 
-          do j=1,ny
+          do j=1,ny+1
             do i=1,nx
               v(i,j,k,nnew) = (v(i,j,k,nnew) + mggrid(1)%dv(k,j,i))
      &           /(0.5*(Hz_fwd(i,j,k) + Hz_fwd(i,j-1,k)))* pm_v(i,j)
@@ -589,4 +591,5 @@
 
 
       end
+
 
