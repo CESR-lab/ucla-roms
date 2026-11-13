@@ -288,6 +288,9 @@ CR      write(*,*)  ' -2' MYID
       use bgc_io
       use tides
       use mixing
+#ifdef GRAY_MIX
+      use gray_mix
+#endif
 
       implicit none
 
@@ -348,6 +351,9 @@ CR      write(*,*)  ' -2' MYID
 # if defined LMD_MIXING
       call lmd_vmix(nstp)
 # endif
+# if defined GRAY_MIX
+      call gray_vmix(nstp)
+# endif
 
       ! nrhs points to u/v at time level n
       call prsgrd
@@ -372,6 +378,9 @@ CR      write(*,*)  ' -2' MYID
       call set_forces   ! get for time n+1/2
 # if defined LMD_MIXING
       call lmd_vmix(nrhs)
+# endif
+# if defined GRAY_MIX
+      call gray_vmix(nrhs)
 # endif
 
       tdays = (time+0.5*dt)*sec2day

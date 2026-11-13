@@ -239,11 +239,11 @@
         enddo
       enddo
 
-# if defined LMD_KPP || defined LMD_BKPP
-      !! exchange done in lmd_kpp
+# if defined LMD_KPP || defined LMD_BKPP || defined GRAY_MIX
+      !! exchange done in lmd_kpp or gray_vmix
 # else
       call exchange_xxx(Akv,Akt)
-# endif /* LMD_KPP || LMD_BKPP */
+# endif /* LMD_KPP || LMD_BKPP || GRAY_MIX */
 
       end
 #else
