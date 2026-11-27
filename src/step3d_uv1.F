@@ -86,6 +86,12 @@
       ! (C2 forces recomputed with We+Wi, completed through T)
       call w_metric(ru,rv,rw)
 
+#  ifdef W_VIS2
+      do k=1,nz
+        call w_visc3d(rw,k)      ! lateral w mixing (sponge)
+      enddo
+#  endif
+
       do j=1,ny
 
         call w_vadv_up3(rw,j)    ! upwinded in the corrector

@@ -17,6 +17,9 @@
       real,dimension(:,:),allocatable :: UFx,UFy,VFx,VFy
 
       public uv_visc3d
+#if defined NHMG && defined W_VIS2
+      public w_visc3d
+#endif
 
       contains
 !------------------------------------------------------------------
@@ -121,5 +124,61 @@
       endif
 
       end subroutine uv_visc3d
+
+#if defined NHMG && defined W_VIS2
+!------------------------------------------------------------------
+      subroutine w_visc3d(rw,k)
+
+! Laplacian mixing of w along S-surfaces with visc2_r (background +
+! sponge), same form as t3dmix_S. Added to rw [m4/s2] in step3d_uv1.
+
+      ! Import/export
+      integer, intent(in) :: k
+      real,dimension(GLOBAL_2D_ARRAY,0:nz) :: rw
+      ! Local
+      integer i,j
+      real hw0,hw1
+
+      if (.not.allocated(UFx)) call init_hmixing
+
+      ! UFx/VFy reused as x/y fluxes; Hzw = w-cell thickness
+      do j=1,ny
+        do i=1,nx+1
+          if (k<nz) then
+            hw0=0.5*(Hz(i-1,j,k)+Hz(i-1,j,k+1))
+            hw1=0.5*(Hz(i  ,j,k)+Hz(i  ,j,k+1))
+          else
+            hw0=0.5*Hz(i-1,j,nz)
+            hw1=0.5*Hz(i  ,j,nz)
+          endif
+          UFx(i,j)=0.25*(visc2_r(i,j)+visc2_r(i-1,j))
+     &                 *pmon_u(i,j)*(hw0+hw1)
+     &                 *(w(i,j,k,nrhs)-w(i-1,j,k,nrhs))*umask(i,j)
+        enddo
+      enddo
+      do j=1,ny+1
+        do i=1,nx
+          if (k<nz) then
+            hw0=0.5*(Hz(i,j-1,k)+Hz(i,j-1,k+1))
+            hw1=0.5*(Hz(i,j  ,k)+Hz(i,j  ,k+1))
+          else
+            hw0=0.5*Hz(i,j-1,nz)
+            hw1=0.5*Hz(i,j  ,nz)
+          endif
+          VFy(i,j)=0.25*(visc2_r(i,j)+visc2_r(i,j-1))
+     &                 *pnom_v(i,j)*(hw0+hw1)
+     &                 *(w(i,j,k,nrhs)-w(i,j-1,k,nrhs))*vmask(i,j)
+        enddo
+      enddo
+
+      do j=1,ny
+        do i=1,nx
+          rw(i,j,k)=rw(i,j,k)+UFx(i+1,j)-UFx(i,j)
+     &                       +VFy(i,j+1)-VFy(i,j)
+        enddo
+      enddo
+
+      end subroutine w_visc3d
+#endif
 
       end module hmixing
