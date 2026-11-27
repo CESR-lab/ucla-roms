@@ -1,0 +1,16 @@
+      !-----------------------------------------------------------
+      ! User inputs for the gray-zone (law-of-the-wall) mixing
+      !
+      ! A = vonKar u* d / (1+(d/h)^4),  h = max(hmin, n*dz)
+      ! d: distance from the bed (bottom) or from the free surface
+      !
+      logical,parameter :: gray_bot = .true.  ! bottom layer
+      logical,parameter :: gray_sfc = .true.  ! surface layer
+      logical,parameter :: gray_trc = .true.  ! also add to Akt (Pr=1)
+
+      integer,parameter :: nb_bot = 3         ! h_b >= nb_bot cells
+      integer,parameter :: nb_sfc = 3         ! h_s >= nb_sfc cells
+      real   ,parameter :: hmin_bot = 1.0     ! minimum h_b [m]
+      real   ,parameter :: hmin_sfc = 1.0     ! minimum h_s [m]
+      !
+      !-----------------------------------------------------------

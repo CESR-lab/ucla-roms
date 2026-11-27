@@ -73,6 +73,7 @@ c-dd#define TAU_CORRECTION
 #define LMD_RIMIX
 #define LMD_CONVEC
 #define LMD_BKPP
+c#define GRAY_MIX  /* law-of-wall sfc/bot mixing; not with LMD_KPP/LMD_BKPP */
 
 /* Grid Configuration */
 #define CURVGRID
