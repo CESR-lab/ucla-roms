@@ -46,13 +46,15 @@ if [ "$1" = "expanse" ]
 then
     srun --mpi=pmi2 -n 6 ./roms benchmark.in > test.log || {
         retval=$?
-        echo "ERROR: Model execution failed; see test.log." >&2
+        mv test.log test_old.log
+        echo "ERROR: Model execution failed; see test_old.log." >&2
         exit "$retval"
     }
 else
     mpirun -n 6 ./roms benchmark.in > test.log || {
         retval=$?
-        echo "ERROR: Model execution failed; see test.log." >&2
+        mv test.log test_old.log
+        echo "ERROR: Model execution failed; see test_old.log." >&2
         exit "$retval"
     }
 fi
