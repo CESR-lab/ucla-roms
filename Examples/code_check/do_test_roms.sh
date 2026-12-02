@@ -25,8 +25,16 @@ cp -p ../param.opt .
 cp -p $ROMS_ROOT/Examples/code_check/diag.opt .
 #cp -p $ROMS_ROOT/Examples/code_check/Makedefs.inc .
 cp -p $ROMS_ROOT/Examples/Makefile .
-make compile_clean &> /dev/null
-make > compile.log 
+make compile_clean &> /dev/null || {
+    retval=$?
+    echo "ERROR: Compilation cleanup failed." >&2
+    exit "$retval"
+}
+make > compile.log || {
+    retval=$?
+    echo "ERROR: Compilation failed; see compile.log." >&2
+    exit "$retval"
+}
 
 
 # 2) Run test case:
@@ -36,9 +44,19 @@ echo "##############################"
 
 if [ "$1" = "expanse" ]
 then
-    srun --mpi=pmi2 -n 6 ./roms benchmark.in > test.log
+    srun --mpi=pmi2 -n 6 ./roms benchmark.in > test.log || {
+        retval=$?
+        mv test.log test_old.log
+        echo "ERROR: Model execution failed; see test_old.log." >&2
+        exit "$retval"
+    }
 else
-    mpirun -n 6 ./roms benchmark.in > test.log #2>&1 | tee -a test.log
+    mpirun -n 6 ./roms benchmark.in > test.log || {
+        retval=$?
+        mv test.log test_old.log
+        echo "ERROR: Model execution failed; see test_old.log." >&2
+        exit "$retval"
+    }
 fi
 
 
